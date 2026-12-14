@@ -38,13 +38,3 @@ The tests make no network requests and use no real solver. They check the AUC ti
 Construct `Action`, `Outcome` and `Block` objects from explicit local outcomes, then call `compile_frontier_flow` with fact weights, initial facts, a budget and marginal constraints. `search_frontier_bound` takes that flow and an exact rational primal witness. The caller must ensure that the supplied program represents the intended comparison and justify its assumptions. See `tests/test_certificate.py` for in-memory checks of the available interfaces.
 
 These components do not select candidate actions, calibrate the uncertainty set, orchestrate policy execution, or represent every outcome type and dependency in the paper's general model. The frontier compiler assumes fixed action orders and unit costs. Unknown, interrupted or invalid computations must not be used as positive certificates.
-
-## Plot paired AUC differences
-
-Given a CSV containing the required organization–repetition pairs:
-
-```bash
-python scripts/plot_paired_auc.py INPUT.csv OUTPUT.pdf
-```
-
-The CSV must contain `scenario`, `repetition`, `C`, `R` and `N`, with four groups `F1`–`F4` and eight repetitions per group. The script checks the reported counts and averages. The CSV is not included in this repository.
