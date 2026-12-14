@@ -48,7 +48,3 @@ python scripts/plot_paired_auc.py INPUT.csv OUTPUT.pdf
 ```
 
 The CSV must contain `scenario`, `repetition`, `C`, `R` and `N`, with four groups `F1`–`F4` and eight repetitions per group. The script checks the reported counts and averages. The CSV is not included in this repository.
-
-## Missing material
-
-The complete controller and policy implementations, the paper's Hoeffding calibration pipeline, the exact runtime environment and campaign configuration, raw command–response traces, and individual certificate witnesses are not present in this release. These omissions prevent an exact rerun and independent reconstruction of the paper's full experimental analysis. The code and the paper should be interpreted with this scope in mind. See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the available components and deviations in more detail.
