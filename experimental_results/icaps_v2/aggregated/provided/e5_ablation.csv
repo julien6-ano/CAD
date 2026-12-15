@@ -1,0 +1,7 @@
+variant,auc_gain_vs_playbook_percent,certification_percent,median_seconds,notes
+CAD-Full,8.0,38,1.2,
+CAD-World,8.0,38,15.0,comparison with CAD-Full restricted to fully solved instances without timeouts
+CAD-Separate,3.5,18,1.4,
+CAD-Nominal,8.5,,0.3,certification rate not supplied
+CAD-Unconditioned,5.2,25,1.0,
+CAD-Independent,6.1,49,0.8,restricted independence model; no guarantee under actual dependence

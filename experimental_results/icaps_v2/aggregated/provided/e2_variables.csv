@@ -1,0 +1,6 @@
+blocks,world_lp_variables,world_lp_value_status,cad_variables
+4,256,exact_formula,100
+8,65536,exact_formula,900
+12,16777216,exact_formula,2000
+16,4294967296,exact_formula,3500
+32,1.84e19,rounded_formula,8500

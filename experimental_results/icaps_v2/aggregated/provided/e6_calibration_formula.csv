@@ -1,0 +1,7 @@
+sample_size,epsilon_rounded,frequency,interval_lower_rounded,interval_upper_rounded,value_kind
+20,0.429,0.55,0.121,0.979,formula_calculation
+50,0.272,0.55,0.278,0.822,formula_calculation
+100,0.192,0.55,0.358,0.742,formula_calculation
+200,0.136,0.55,0.414,0.686,formula_calculation
+500,0.086,0.55,0.464,0.636,formula_calculation
+1000,0.061,0.55,0.489,0.611,formula_calculation

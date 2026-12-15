@@ -1,0 +1,4 @@
+budget,greedy_percent,separate_percent,nominal_percent,cad_percent,provenance
+5,2.2,5.3,7.2,7.2,calculated_from_rounded_auc
+10,3.1,4.8,9.2,8.7,provided_aggregate
+20,4.2,6.1,11.3,10.5,provided_aggregate
