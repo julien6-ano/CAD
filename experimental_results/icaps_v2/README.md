@@ -1,6 +1,8 @@
 # ICAPS v2: reported aggregates and future execution records
 
-`aggregated/provided/` contains the aggregate tables. The corresponding raw records, manifests and certificates needed for independent verification are unavailable in this workspace; see the [data and reconciliation note](aggregated/provided/README.md). `reported_figures/` and `reported_tables/` are derived from these aggregates. The other directories (`raw/`, `traces/`, `certificates/`, `tables/`, `figures/`, and `manifests/`) are reserved for execution records and outputs. Historical data elsewhere are not automatically inputs to this pipeline.
+[Additional E1–E7 results](results/README.md) are organized by experiment in Markdown, with links to the corresponding data and figures.
+
+`aggregated/provided/` contains the aggregate tables. The corresponding raw records, manifests and certificates needed for independent verification are unavailable in this workspace; see the [data and reconciliation note](aggregated/provided/README.md). `reported_figures/` and Markdown tables in `reported_tables/` are derived from these aggregates. The other directories (`raw/`, `traces/`, `certificates/`, `tables/`, `figures/`, and `manifests/`) are reserved for execution records and outputs. Historical data elsewhere are not automatically inputs to this pipeline.
 
 From the repository root, regenerate the aggregate-based visualizations and tables with:
 
