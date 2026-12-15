@@ -1,0 +1,5 @@
+uncertainty_level,nominal_percent,separate_percent,cad_percent
+low,12,7,11
+moderate,9,4,8
+high,3,1,5
+very_high,-4,0,1

@@ -143,14 +143,19 @@ def _transition_saturated(block, world, order, facts, used, budget, weights, tim
 
 
 def compile_frontier_flow(blocks, weights: Mapping[str, int | Fraction], initial, budget, constraints, *,
-                          max_states=100000, max_edges=1000000, timing='before', saturation_cap=None):
+                          max_states=100000, max_edges=1000000, timing='before', saturation_cap=None,
+                          conditional_constraints=()):
     """Return a sparse rational LP; exact if solved with verified rational bounds.
 
     Marginal constraints use local indices: ``(dict[index, coefficient], sense,
     rhs)``. They constrain the *unconditional* local worlds in the supplied
     model set, so a pre-decision history must already be correctly conditioned.
     The same local world is used for both counterfactual scripts. No other
-    joint constraints or assumptions about correlation between blocks.
+    joint constraints or assumptions about correlation between blocks. Optional
+    conditional intervals are defined only on a retained entry state and the
+    local world index. They add linear arc constraints without division by the
+    context probability. The caller must ensure these events have the intended
+    meaning; histories merged into one state cannot be distinguished.
     ``timing='before'`` is the default and averages availability before each
     acquisition, as in the CAD article. ``'after'`` preserves the source's
     alternative convention and does not implement that article's AUC. Both
@@ -163,6 +168,8 @@ def compile_frontier_flow(blocks, weights: Mapping[str, int | Fraction], initial
     raises an error and does not return a partial certificate.
     """
     blocks = tuple(blocks)
+    # Freeze optional iterables once so metadata reflects the actual compiled LP.
+    conditional_constraints = tuple(conditional_constraints)
     if type(max_states) is not int or max_states < 1:
         raise ValueError('max_states must be a positive integer')
     if type(max_edges) is not int or max_edges < 1:
@@ -250,7 +257,11 @@ def compile_frontier_flow(blocks, weights: Mapping[str, int | Fraction], initial
                         for st, wi, _, _ in block_edges if coefficients.get(wi, 0)}
             rows.append({'name': ('local', i, j), 'coefficients': expanded,
                          'sense': sense, 'rhs': _rational(rhs)})
+    from cad.evaluation.conditional_constraints import compile_conditional_rows
+    rows.extend(compile_conditional_rows(conditional_constraints, state_sets, edges, blocks))
     return {'variable_nonnegative': True, 'objective': objective, 'constraints': rows,
             'edges': edges, 'states': state_sets, 'frontiers': boundaries,
             'origins': origins, 'budget': budget, 'timing': timing, 'saturation_cap': saturation_cap,
-            'scope': 'fixed scripts; common stable outcomes; local marginal constraints only'}
+            'scope': ('fixed scripts; common stable outcomes; local marginals and retained-state conditional constraints'
+                      if conditional_constraints else
+                      'fixed scripts; common stable outcomes; local marginal constraints only')}

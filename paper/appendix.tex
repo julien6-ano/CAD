@@ -1,0 +1,114 @@
+% Companion to article.tex; no experimental outcomes are asserted here.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,url,graphicx}
+\newcommand{\ReportedFiguresRoot}{../experimental_results/icaps_v2/reported_figures}
+\title{CAD Revision: Development Supplement}
+\author{Anonymous submission}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Development status.} This supplement specifies proposed
+extensions and future protocols alongside additional aggregate results. It is
+not a replacement for the existing theoretical supplement. Proposed extensions
+are not claimed to have been proved or formalized in Lean, and the underlying
+execution records for the additional aggregate results are unavailable for
+independent verification.
+
+\section{S1: Extended Frontier Formulation}
+Let $q_e\geq0$ be the mass on arc $e$ of a layered frontier flow. For each
+proposed conditional constraint, let $E$ and $Y$ have exactly representable
+indicators on a common layer of arcs. Define
+\[
+ p_E=\sum_e\mathbf 1_E(e)q_e,\qquad
+ p_{EY}=\sum_e\mathbf 1_{E\cap Y}(e)q_e.
+\]
+For rational $0\leq l\leq u\leq1$, the constraints are
+$p_{EY}-lp_E\geq0$ and $up_E-p_{EY}\geq0$. On a zero-mass context these rows
+are vacuous. Events that cannot be represented by the retained state and arc
+labels must be rejected rather than approximated implicitly. The ordinary
+marginal constraints remain applicable.
+
+\paragraph{Proof obligation.} Establish that the flow-to-world and
+world-to-flow constructions preserve each proposed event and its intersection,
+and hence both new rows. Cross-layer events require sufficient state or an
+explicitly justified state extension; membership in a world or response label
+alone does not establish this. Prove that the required state is finite and
+give complexity in terms of actual state, arc and constraint counts. This
+obligation is not discharged merely by adding linear rows to an implementation.
+
+\section{S2: Certificates and Unlisted Outcomes}
+The existing exact LP checker must receive all new rows with the correct senses,
+coefficients and dual signs. A candidate numerical witness will only support a
+bound after exact verification against the complete declared program. Show how
+the original weak-duality argument extends to the new rows, including equality
+and sign conventions; additionally verify feasibility and guard the empty
+uncertainty set. No general statement about model coverage follows from this
+check.
+
+For multicandidate selection, the best verified lower bound alone is not an
+optimality certificate. For candidate $a$, let $L_a\leq V_a\leq U_a$ be valid
+lower and upper bounds on its robust value for the same nonempty model. If all
+candidate upper bounds are available, the loss from choosing $\hat a$ is at
+most $\max_a U_a-L_{\hat a}$; include the playbook with value zero in the
+comparison. Bounds must be on the same objective and independently checked;
+otherwise report the gap as unavailable.
+
+An optional local unlisted-response correction requires a uniform upper bound on
+the loss over every allowed omitted outcome, not only listed outcomes. The
+existing global correction or abstention remains necessary when that obligation
+cannot be met. The required proof and any refinement of the coverage assumption
+remain future work.
+
+\section{S3: Benchmark Specification}
+Planned controlled instances will specify a true response distribution, nominal
+model, uncertainty set, local worlds, eligibility and overlapping facts.
+Budgets, block and world counts, overlap, dependence, uncertainty and seeds will
+be recorded. Width must be measured from the constructed frontier, rather than
+inferred from a configuration label. Vary one factor at a time plus selected
+difficult cases; enumerate and report the actual instance list before any run.
+Synthetic worlds will be explicitly identified as benchmark data and will never
+be represented as EASM acquisitions.
+
+\section{S4: Experimental Protocols}
+\begin{description}
+\item[E1 -- Exactness.] Compare compatible frontier, explicit-world and MOT
+  formulations on small instances, including independently checked primal and
+  dual witnesses where available. Report disagreement and failure separately.
+\item[E2 -- Scalability.] Measure variables, constraints, frontier width,
+  construction, solving and verification costs, memory and censored runs.
+\item[E3 -- Planning.] Evaluate policies on common worlds; use an oracle only
+  where its optimality is established. Report paired AUC and final yield.
+\item[E4 -- Robustness.] Vary distribution shift and omitted responses;
+  distinguish covered settings from deliberate coverage violations.
+\item[E5 -- Ablation.] Compare predeclared component configurations using
+  common instances and the same resource limits.
+\item[E6 -- Calibration.] Vary sample size and intervals under a documented
+  sampling protocol and report coverage diagnostics with their assumptions.
+\item[E7 -- EASM.] Separate replay and live acquisition; preserve missing and
+  censored responses and avoid treating counterfactual actions as observed.
+\end{description}
+Specify the unit of analysis and dependence between repetitions before
+reporting uncertainty intervals. Report failed and timed-out runs, not only
+completed comparisons. None of these experiments has been executed here.
+
+\section{S5: Reproducibility}
+The planned artifact will retain configuration, code version, software
+environment, seeds, instance IDs, action and decision IDs, model and frontier,
+primal and dual witnesses, verification status, corrected bound, selected
+action, fallback reason, solver status and construction, solving and checking
+times. Detailed JSONL records can reference larger immutable structures by
+content hash. Source records, normalized facts, derived scores and reporting
+outputs must remain distinguishable. A matching checksum establishes file
+integrity, not the provenance of the underlying observations.
+
+The planned command interface is \texttt{python -m experiments.icaps.runner}
+with an experiment ID and configuration. It must refuse experimental execution
+while the configuration is disabled. A dry run may list configurations and
+counts only; it must not construct benchmark instances, resolve LPs, run
+policies, or query sources. Future execution must use an explicitly approved
+configuration. Exact commands and supported backends will be documented against
+the implemented runner before release.
+\section{S6: Additional benchmark and EASM aggregates}
+\input{additional_reported_results}
+\end{document}
