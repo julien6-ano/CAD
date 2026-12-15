@@ -38,7 +38,7 @@ The experiments used Python 3.12.3, NumPy 1.26.4 and SciPy 1.11.4 (HiGHS).
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The 36 tests run in under a second, without network access or solver. They
+The 31 tests run in under a second, without network access or solver. They
 check the AUC timing convention, the validation of rational primal and dual
 witnesses, the world and frontier programs on small instances, and the
 rejection of interrupted or invalid certificate searches.

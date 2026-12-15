@@ -1,7 +1,0 @@
-frontier_width,cad_median_seconds,time_status,solved_percent
-0,0.4,reported,100
-2,0.9,reported,100
-4,3.8,reported,100
-8,18,reported,97
-12,84,reported,76
-16,,median_timeout,43

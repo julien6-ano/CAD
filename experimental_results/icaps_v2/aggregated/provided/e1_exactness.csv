@@ -1,5 +1,0 @@
-method,solved_instances,total_instances,max_certified_error,certified_error_status,invalid_certificates_accepted,notes
-WORLD-LP,300,300,,reference,0,
-MOT,300,300,0,reported,,invalid certificate count not supplied
-CAD Frontier,300,300,0,reported,0,
-CAD Conditional,300,300,0,reported,0,compared with an exhaustive formulation with the same conditional constraints
