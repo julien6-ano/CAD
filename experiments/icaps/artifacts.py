@@ -19,8 +19,8 @@ FIGURES = {
     'certification_rate.pdf': ('E4', 'contamination', 'certification_rate'),
     'calibration.pdf': ('E6', 'sample_size', 'coverage_rate'),
 }
-TABLES = {'exactness.tex': 'E1', 'planning_results.tex': 'E3',
-          'ablation.tex': 'E5', 'easm_results.tex': 'E7'}
+TABLES = {'exactness.md': 'E1', 'planning_results.md': 'E3',
+          'ablation.md': 'E5', 'easm_results.md': 'E7'}
 
 
 def main(argv=None):
@@ -40,6 +40,9 @@ def main(argv=None):
             parser.error('aggregate belongs to a different experiment')
         if len({row['metric'] for row in rows}) != 1:
             parser.error('table requires one explicitly named metric')
+        metric = rows[0]['metric']
+        if not metric.replace('-', '').replace('_', '').isalnum():
+            parser.error('invalid metric label')
         for row in rows:
             if not row['method'].replace('-', '').replace('_', '').isalnum():
                 parser.error('invalid method label')
@@ -51,12 +54,14 @@ def main(argv=None):
             except ValueError:
                 parser.error('invalid aggregate values')
         target = RESULT_ROOT / 'tables' / args.artifact
-        lines = [r'\begin{tabular}{lrrrrr}', r'\hline',
-                 r'Method & $n$ & Mean & Min & Max & Excluded \\', r'\hline']
+        lines = [f"# {args.artifact.removesuffix('.md').replace('_', ' ').title()}", '',
+                 f"Metric: `{metric}`", '',
+                 '| Method | n | Mean | Min | Max | Excluded |',
+                 '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
         for row in rows:
             label = row['method'].replace('_', r'\_')
-            lines.append(f"{label} & {row['n']} & {row['mean']} & {row['min']} & {row['max']} & {row['excluded']} " + r'\\')
-        lines.extend([r'\hline', r'\end{tabular}'])
+            lines.append(f"| {label} | {row['n']} | {row['mean']} | {row['min']} | {row['max']} | {row['excluded']} |")
+        lines.append('')
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open('x', encoding='utf-8') as stream:
             stream.write('\n'.join(lines) + '\n')

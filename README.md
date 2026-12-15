@@ -72,9 +72,9 @@ No experiment is run by installing the package or importing these modules.
   model. It shares transition semantics with the frontier compiler and cannot
   independently validate those semantics; it is not a general adaptive policy
   or a multimarginal-transport implementation.
-- `paper/` holds standalone development drafts for the proposed extensions
-  and protocols. They do not replace the historical article, formal proofs or
-  Lean material and do not claim new experimental findings.
+- [Additional E1--E7 results](experimental_results/icaps_v2/results/README.md)
+  are organized by experiment in Markdown, with aggregate CSVs and figures.
+  The accompanying documentation records the limits of independent verification.
 
 The available code is not yet a complete adaptive CAD campaign controller.
 In particular, the experiment runner must remain locked until its documented

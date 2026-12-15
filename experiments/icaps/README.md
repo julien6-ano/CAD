@@ -26,10 +26,10 @@ Future analysis reads existing records only. Example commands, after data have b
 
 ```sh
 python -m experiments.icaps.analysis --input experimental_results/icaps_v2/raw/RESULTS.jsonl --experiment E3 --metric auc --output experimental_results/icaps_v2/aggregated/E3-auc.csv
-python -m experiments.icaps.artifacts --artifact planning_results.tex --input experimental_results/icaps_v2/aggregated/E3-auc.csv
+python -m experiments.icaps.artifacts --artifact planning_results.md --input experimental_results/icaps_v2/aggregated/E3-auc.csv
 python -m experiments.icaps.artifacts --artifact auc_budget.pdf --input experimental_results/icaps_v2/raw/RESULTS.jsonl
 ```
 
-The same interface accepts `exactness.tex`, `planning_results.tex`, `ablation.tex`, `easm_results.tex`, `scaling_variables.pdf`, `scaling_runtime.pdf`, `frontier_width.pdf`, `auc_budget.pdf`, `robustness.pdf`, `certification_rate.pdf`, `calibration.pdf`, and `easm_confidence_intervals.pdf`. Each requires its corresponding experiment and metric/parameter columns; absent or invalid inputs are errors and no placeholder data are made. EASM t intervals average repetitions by organization and assume independent organizations. Plotting needs the optional matplotlib dependency; t intervals additionally need SciPy. Outputs cannot overwrite existing files. Runtime plots refuse to hide censored or failed records.
+The same interface accepts `exactness.md`, `planning_results.md`, `ablation.md`, `easm_results.md`, `scaling_variables.pdf`, `scaling_runtime.pdf`, `frontier_width.pdf`, `auc_budget.pdf`, `robustness.pdf`, `certification_rate.pdf`, `calibration.pdf`, and `easm_confidence_intervals.pdf`. Tables use GitHub Markdown. Each output requires its corresponding experiment and metric/parameter columns; absent or invalid inputs are errors and no placeholder data are made. EASM t intervals average repetitions by organization and assume independent organizations. Plotting needs the optional matplotlib dependency; t intervals additionally need SciPy. Outputs cannot overwrite existing files. Runtime plots refuse to hide censored or failed records.
 
 The analysis functions assume supplied records are authentic; they cannot themselves establish provenance or prevent a researcher from supplying fabricated records. Preserve manifests and audit records.
