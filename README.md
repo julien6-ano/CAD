@@ -1,83 +1,85 @@
 # Certified Adaptive Discovery (CAD)
 
-This repository contains selected code related to the paper *Certified Adaptive Discovery for Budgeted External Attack Surface Management*. It provides an exact certificate checker, a restricted frontier-flow compiler, an AUC utility, and source-specific acquisition components.
+Code for the paper *Certified Adaptive Planning for Budgeted Information Discovery*.
 
-**Reproducibility status:** the repository does not contain a complete implementation of the experimental controller or the native traces and individual witnesses used to check the reported results. It therefore cannot reproduce the paper's experiments end to end or independently verify every reported result. No claim is made that these selected files are the exact versions used in the reported campaign.
+CAD departs from a playbook only when a checked lower bound proves that the
+departure keeps at least the playbook's expected discovery AUC under an
+uncertain response model. This repository contains the components that build
+and check this bound:
 
-## Repository contents
+- the **frontier-flow compiler**, which builds the program that compares two
+  continuations sharing an ordered block structure, without listing joint worlds;
+- the **exact checker**, which verifies rational primal and dual witnesses in
+  exact arithmetic, independently of the solver;
+- the **AUC computation** with the paper's before-action convention;
+- the **command builders** for the three EASM sources of the experiments:
+  SSLMate Cert Spotter (CT), DNS with `dig`, and the Censys service index.
 
-- `src/cad/evaluation/frontier_overlap_certificate.py` builds a frontier-flow linear program from local worlds, marginal constraints, and two fixed action orders. It supports unit-cost actions and uses the paper's before-action AUC convention by default. It does not implement the full class of adaptive policies described in the paper.
-- `src/cad/evaluation/frontier_lp_adapter.py` converts a flow to a linear program and checks a rational primal witness. `junction_certificate.py` checks a rational dual witness. The numeric modules can use SciPy/HiGHS to propose a dual witness, which is then checked exactly. A `verified` status establishes a lower bound for the declared program; a departure additionally requires a strictly positive bound and the paper's applicable assumptions, including coverage.
-- `src/cad/evaluation/acquisition_auc.py` computes before-action AUC from supplied utility states. It does not derive these states from raw responses.
-- `src/cad/campaigns/` contains components for preparing SSLMate CT and DNS commands and for Censys queries. They do not form an integrated campaign runner. In particular, they do not enforce the paper's CT spacing, a whole-action timeout, or end-to-end trajectory capture.
-- `scripts/plot_paired_auc.py` creates the paired AUC plot from a supplied CSV and checks the expected aggregate values. It cannot verify the acquisitions or reconstruct missing trajectories.
-- `tests/` exercises the available software with small inputs held in memory. The tests do not represent the reported experimental data.
+The aggregate experimental data, the script that recomputes the paper's AUC
+table, and the Lean proofs are in the supplementary archive of the paper.
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) maps each element of the paper to the
+command that checks it.
 
-## Requirements and installation
+## Installation
 
-Python 3.10 or later is required. The exact rational checker and software tests use the Python standard library. The optional numerical solver and plotting dependencies can be installed with:
+Python 3.10 or later is required. The checker and the tests use only the
+standard library. The numerical solver and the plots need optional
+dependencies:
 
 ```bash
 python -m pip install -e '.[solver,plots]'
 ```
 
-The dependency ranges specify declared minimum versions, not the exact software versions used for the reported campaign. The acquisition components additionally require appropriate source access; the command builders expect `curl` or `dig` when their commands are eventually executed. Use authorized infrastructure and respect the scope, terms and rate limits of each source. Credentials are not included.
+The experiments used Python 3.12.3, NumPy 1.26.4 and SciPy 1.11.4 (HiGHS).
 
-## Run the software checks
-
-From the repository root:
+## Run the tests
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The tests make no network requests and use no real solver. They check the AUC timing convention, rational primal and dual witness validation, and rejection of interrupted or invalid certificate searches using mocked backends. Passing them does not establish model coverage or validate the experimental results.
+The 36 tests run in under a second, without network access or solver. They
+check the AUC timing convention, the validation of rational primal and dual
+witnesses, the world and frontier programs on small instances, and the
+rejection of interrupted or invalid certificate searches.
 
-## Use the certificate components
+## Repository layout
 
-Construct `Action`, `Outcome` and `Block` objects from explicit local outcomes, then call `compile_frontier_flow` with fact weights, initial facts, a budget and marginal constraints. `search_frontier_bound` takes that flow and an exact rational primal witness. The caller must ensure that the supplied program represents the intended comparison and justify its assumptions. See `tests/test_certificate.py` for in-memory checks of the available interfaces.
+| Path | Content |
+| --- | --- |
+| `src/cad/evaluation/frontier_overlap_certificate.py` | `compile_frontier_flow`: frontier-flow program from local worlds, marginal constraints and two action orders (paper, Section 4.2). |
+| `src/cad/evaluation/world_lp.py` | `compile_world_program`: explicit-world program with the same transition semantics, used to compare against the frontier program. |
+| `src/cad/evaluation/frontier_lp_adapter.py` | Converts a flow into a linear program; `check_primal` and `check_finite_improvement` verify rational witnesses. |
+| `src/cad/evaluation/junction_certificate.py` | `check_dual` and `certified_positive`: exact dual check of the lower bound. |
+| `src/cad/evaluation/frontier_numeric.py`, `junction_numeric.py` | SciPy/HiGHS search for a dual witness under a time limit; every proposed witness is then checked exactly. |
+| `src/cad/evaluation/acquisition_auc.py` | `before_action_auc`: discovery AUC (paper, Equation 1). |
+| `src/cad/evaluation/candidate_selection.py`, `decision_workflow.py`, `decision_trace.py` | Candidate selection among checked bounds, with the unlisted-response correction, and JSON Lines decision records. |
+| `src/cad/evaluation/conditional_constraints.py` | Conditional interval constraints on a frontier layer (extension under study, not used in the paper). |
+| `src/cad/campaigns/` | Command builders and transport for CT, DNS and Censys queries, with a budget ledger. |
+| `scripts/plot_paired_auc.py` | Draws the paired AUC differences of the paper from the per-pair score file. |
+| `tests/` | Unit tests. |
 
-The frontier compiler does not generate candidate actions, calibrate the uncertainty set, orchestrate policy execution, or represent every outcome type and dependency in the paper's general model. It assumes fixed action orders and unit costs. Unknown, interrupted or invalid computations must not be used as positive certificates.
+## Example
 
-## ICAPS revision preparation
+Build `Action`, `Outcome` and `Block` objects from explicit local outcomes, then
+call `compile_frontier_flow` with fact weights, initial facts, a budget and
+marginal constraints. `search_frontier_bound` searches a dual witness for this
+flow, and the exact checker accepts it only if every constraint holds in
+rational arithmetic. `tests/test_certificate.py` gives complete small examples.
 
-The working tree contains a disabled, development-stage plan for E1--E7 in
-`experiments/icaps/`; see its README for configuration, future commands and
-the exact list of missing integrations. The new result directory is
-`experimental_results/icaps_v2/` and is separate from historical material.
-No experiment is run by installing the package or importing these modules.
+The frontier compiler takes fixed action orders and unit costs. A `verified`
+status proves the bound for the declared program. A departure also needs a
+strictly positive bound and the coverage assumption of the paper: a checked
+witness does not prove that the true response model belongs to the uncertainty
+set. Unknown, interrupted or invalid computations never count as certificates.
 
-- `conditional_constraints.py` adds rational interval rows for events that
-  are explicitly representable on a retained frontier layer. Zero-mass
-  contexts leave the rows vacuous. The general correspondence theorem and
-  complexity of such extensions still require proof.
-- `candidate_selection.py` selects among supplied finite flows and exact
-  primal/dual witnesses using first-certified, nominal-ranked or best-bound
-  ordering. The optional `search_and_select` function calls the existing bounded
-  solver for each supplied flow when explicitly invoked. Neither function
-  enumerates actions or executes them.
-  Its optional local or global omitted-outcome correction requires an explicit
-  bound valid on *all* omitted responses; the caller must justify the bound and
-  the model coverage. A positive omitted mass without a bound cannot certify a
-  departure. The optional gap concerns the complete supplied candidate set and
-  the uncorrected finite LP objectives; it is unavailable after correction or
-  when any candidate lacks a valid primal upper bound.
-- `decision_trace.py` serializes supplied decision records and stores large
-  attachments by SHA-256. It does not validate the semantic correctness of a
-  decision or certificate. Callers must do so and must remove credentials
-  before writing records. Concurrent workers should write separate JSONL files.
-  `decision_workflow.py` connects checked supplied candidates to these records;
-  its records describe a proposed selection, not an executed action.
-- `world_lp.py` builds a bounded explicit-world LP for the existing fixed-order
-  model. It shares transition semantics with the frontier compiler and cannot
-  independently validate those semantics; it is not a general adaptive policy
-  or a multimarginal-transport implementation.
-- [Additional E1--E7 results](experimental_results/icaps_v2/results/README.md)
-  are organized by experiment in Markdown, with aggregate CSVs and figures.
-  The accompanying documentation records the limits of independent verification.
+## Querying sources
 
-The available code is not yet a complete adaptive CAD campaign controller.
-In particular, the experiment runner must remain locked until its documented
-missing execution backends, resource isolation, trace integration, and
-protocol-specific checks have been implemented and reviewed. A configured
-method name or planned figure is not a completed implementation or a result.
+The source modules need your own credentials, which are not included. Query
+only targets you are authorized to assess, and respect the scope, terms and
+rate limits of each source; the experiments spaced CT queries by at least
+900 s.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

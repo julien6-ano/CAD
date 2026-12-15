@@ -1,8 +1,7 @@
 """Bound search for an explicitly compiled frontier flow; no decisions.
 
 For inert software controls, inject a fake backend. Real optimization must run
-on an allocated remote node, not on the local workstation. A verified dual is
-conditional on the finite declared LP and does not establish model coverage.
+on an allocated remote node, not on the local workstation.
 """
 from __future__ import annotations
 

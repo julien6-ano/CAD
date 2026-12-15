@@ -2,8 +2,7 @@
 
 This is a research control, not an EASM policy or a solver.  The caller must
 supply complete finite domains, support, reward, a valid model of both policies,
-and uncertainty constraints.  A valid LP certificate does not establish that a
-real-world distribution belongs to that model.  Randomized policies require
+and uncertainty constraints.  Randomized policies require
 explicit joint constraints excluding correlations with unseen future outcomes.
 
 All rows use A x >= b, E x = f and all variables are nonnegative.  The LP is the

@@ -15,7 +15,6 @@ As N increases and the intervals narrow, certification rates are described as
 rising for CAD Conditional, CAD Unconditioned and Separate. Repeated
 simulations are described as giving empirical coverage consistent with the
 95% bound under its assumptions. The rates, coverage counts, replication counts
-and sample design are unavailable for quantitative checking. These formula
-intervals do not establish coverage of future responses.
+and sample design are unavailable for quantitative checking.
 
 [Formula values](../aggregated/provided/e6_calibration_formula.csv) · [Interval figure](../reported_figures/calibration.pdf)

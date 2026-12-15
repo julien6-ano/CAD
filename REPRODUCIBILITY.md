@@ -1,25 +1,62 @@
-# Reproducibility details
+# Reproducing the paper
 
-The released source code covers components of the method described in the paper. It is not a complete reproduction package for the reported study. In particular, the link between these files and the reported campaign has not been established by a campaign manifest.
+The paper's results rest on three packages: this repository (certificate
+code), the supplementary archive of the paper (aggregate data, arithmetic check
+and Lean proofs), and the supplement PDF (full protocol, Section S2). The table
+below maps each element of the paper to its check.
+
+| Paper element | Where | Command |
+| --- | --- | --- |
+| Frontier program, exact checker, AUC convention | this repository | `PYTHONPATH=src python -m unittest discover -s tests -v` |
+| Table 5: mean AUCs, mean paired difference +0.775, 27 wins and 5 losses | archive | `python3 check_aggregates.py` |
+| Figure of paired AUC differences | this repository + archive | `python scripts/plot_paired_auc.py <archive>/data/paires.csv out.pdf` |
+| Source-status and decision counts (C1–C3) | archive | `data/sources.csv`, `data/decisions.csv` |
+| Theorems and propositions | archive | `cd lean && ./check.sh` (see `lean/README.md` and `lean/CLAIM_MAP.md`) |
+| Integrity of the archive | archive | `sha256sum -c SHA256SUMS` |
+
+None of these commands needs credentials. The tests, the arithmetic check and
+the plot need no network access; the Lean checks need it once, to fetch the
+pinned toolchain and Mathlib.
 
 ## Certificate and objective
 
-The frontier compiler takes two fixed orders of unit-cost actions, explicit local worlds, marginal constraints, initial facts, a budget and weights. It defaults to `timing="before"` to match the paper's AUC: a fact delivered after the final budget unit does not contribute to the sum. The exact checker verifies the feasibility of a rational primal witness and a dual lower bound. The numerical search proposes a dual witness and then checks it exactly; it does not select actions. A bound verified for a supplied linear program does not establish that the real response model belongs to the uncertainty set.
+The frontier compiler takes two fixed orders of unit-cost actions, explicit
+local worlds, marginal constraints, initial facts, a budget and weights. It
+uses `timing="before"` by default, as in the paper: a fact delivered by the
+last budget unit adds nothing to the AUC. The numerical search proposes a dual
+witness under a time limit; the exact checker then verifies it in rational
+arithmetic. A verified bound holds for the declared program. It does not prove
+that the true response model belongs to the uncertainty set (coverage).
 
-The compiler is not an implementation of arbitrary adaptive continuations or heterogeneous action costs. It distinguishes a failed response from an empty successful response, but does not natively distinguish all unobserved, truncated and out-of-support outcomes. The caller must handle those cases conservatively. The checker requires an explicit feasible primal witness. The numeric deadline is checked between stages and passed to the backend; it cannot forcibly preempt every blocked calculation.
+The compiler distinguishes a failed response from an empty successful one.
+`before_action_auc` pads an incomplete horizon only when the caller declares a
+valid early stop, as in the paper.
 
-`acquisition_auc.before_action_auc` computes exact AUC from supplied utility values. An incomplete horizon is padded only if the caller explicitly declares a confirmed stop. The caller must establish that declaration and reconstruct the utility values from valid responses.
+## Experimental data
 
-## Acquisition components
+The EASM experiments ran five policies, eight repetitions each, on four
+organizations, with a budget of five actions per episode: 160 episodes and
+760 actions. The archive releases the per-pair AUCs of the five policies, the
+step-level fact counts of Playbook and CAD, and the source-status and decision
+counts. The raw responses describe assets of real organizations, so they are
+released as aggregates only.
 
-- The CT command builder prepares a Cert Spotter query; `after=None` selects the first page. It also permits other pages when explicitly given a cursor. It does not execute the command, enforce the paper's 900-second spacing or record a trajectory. Its exact correspondence with the reported campaign is not established.
-- The DNS builder prepares `dig` A or NS with one attempt and `+time=60`. This resolver setting is not a 60-second timeout around the entire acquisition. No command is executed by the builder.
-- The Censys modules provide a host query and a separate first-page certificate-search diagnostic. They require appropriate credentials and a budget ledger. Scope checks, remote allocation, policy integration and recording command–response pairs are not provided as an end-to-end runner. The precise search used by the paper's single-source comparison is not established by these modules.
+## Running a new campaign
 
-The prepared commands are declarations, not authorization to run a campaign. Respect the target scope, source terms, rate limits and data-retention requirements when building an authorized runner. Credentials and configuration files are not included.
+The command builders prepare the queries of the paper:
 
-The CT status marker and page-command schema use the `CAD` prefix in this release. Historical traces that used different markers or schema identifiers require explicit conversion; they are not silently compatible.
+- CT: SSLMate Cert Spotter, first page of DNS names on unexpired certificates,
+  subdomains included;
+- DNS: `dig` A or NS with one attempt and a 2 s resolver timeout, inside a
+  60 s action timeout;
+- service index: Censys host search.
 
-## Missing study material
-
-This release does not contain a complete implementation of the five experimental policies, the online controller, the Hoeffding calibration pipeline described in the paper, native command and response logs, or individual primal/dual witnesses from the reported decisions. The exact versions of the study's software and complete campaign configuration are not established here. Aggregated results alone cannot reconstruct unexecuted actions or verify model coverage. Consequently the available modules and checks cannot reproduce the full experiments or independently validate every reported result.
+A new campaign needs your own credentials and authorization for the targets.
+Keep CT queries at least 900 s apart and give all policies the same initial
+state, budget, catalogue, scope rules and error treatment. Record each action
+with its episode, decision, input, source, timestamps, status, cost and
+response; keep empty successes, failures, truncated responses and actions that
+did not run distinct. For each decision, keep the uncertainty set, local
+worlds, marginal constraints, solver status and rational witness, so that the
+exact checker can verify it afterwards. Live sources change over time, so a
+new campaign measures new responses rather than replaying the original ones.

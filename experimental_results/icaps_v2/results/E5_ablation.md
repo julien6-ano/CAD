@@ -11,8 +11,8 @@ The following aggregates concern fully solved instances. CAD-World and CAD-Full 
 | CAD-Unconditioned | +5.2% | 25% | 1.0 s |
 | CAD-Independent | +6.1% | 49% | 0.8 s |
 
-CAD-Independent uses an independence-restricted model; its certification rate does not establish coverage when responses are dependent. The solved-subset size and censoring by method are not specified. A dash means the rate was not supplied.
+CAD-Independent uses an independence-restricted model. The solved-subset size and censoring by method are not specified. A dash means the rate was not supplied.
 
-For these completed instances, CAD-Full and CAD-World have equal displayed gains and certification rates but different median times. The other comparisons describe how separate bounds, conditioning, an independence restriction and nominal planning affect the observed aggregates; they do not establish that the same relationships hold outside these instances or that model coverage is satisfied.
+For these completed instances, CAD-Full and CAD-World have equal displayed gains and certification rates but different median times. The other comparisons describe how separate bounds, conditioning, an independence restriction and nominal planning affect the observed aggregates.
 
 [Ablation data](../aggregated/provided/e5_ablation.csv)

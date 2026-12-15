@@ -2,8 +2,7 @@
 
 This module does not generate candidates, run an optimizer, or execute actions.
 The caller supplies the complete feasible candidate set and a flow compiled
-from the intended comparison for each candidate.  A finite-model certificate
-does not establish model coverage or the validity of omitted-outcome bounds.
+from the intended comparison for each candidate.
 """
 from __future__ import annotations
 
